@@ -22,3 +22,7 @@
 /* Consent line under the checkout button (clickwrap) */
 .terms-consent{margin:12px 0 0;font-size:12px;line-height:1.55;color:#43524f;text-align:center}
 .terms-consent a{color:var(--deep);font-weight:800;text-decoration:underline;text-underline-offset:2px}
+/* Smart header: hidden while scrolling down, slides back in on scroll up */
+.product-header.scrolled{position:fixed;top:-130px;left:0;right:0;background:#fff;transition:top .35s ease;box-shadow:0 12px 32px rgba(7,60,56,.1)}
+.product-header.scrolled.shown{top:0}
+html{scroll-padding-top:130px}

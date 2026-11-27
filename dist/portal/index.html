@@ -45,5 +45,5 @@ document.querySelector('#edit-business').addEventListener('click',()=>{const f=d
 document.querySelector('#cancel-edit').addEventListener('click',()=>{const f=document.querySelector('#business-form');f.hidden=true;document.querySelector('#edit-business').textContent='Update business information'});
 document.querySelector('#business-form').addEventListener('submit',async e=>{e.preventDefault();const btn=e.target.querySelector('.save-btn');btn.disabled=true;btn.textContent='Saving…';const business=Object.fromEntries(new FormData(e.target));try{const r=await fetch('/api/portal?action=update-business',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t,business})});const res=await r.json();if(!r.ok)throw new Error(res.error||'Save failed.');msg().classList.remove('error');msg().textContent='Business information updated.';setTimeout(load,900)}catch(err){btn.disabled=false;btn.textContent='Save changes';msg().classList.add('error');msg().textContent=err.message}});
 if(t)load();else document.querySelector('#portal-loading').textContent='Please log in from your magic link.';
-</script><script src="/session-widget.js" defer></script>
+</script><script src="/session-widget.js" defer></script><script src="/header.js" defer></script>
 </body></html>

@@ -93,5 +93,5 @@ const btn=$('#magic-form button');btn.disabled=true;btn.textContent='Sending…'
 try{const response=await fetch('/api/send-magic-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,next,register:registerLink||undefined})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Could not send the login email.');st.textContent=registerLink?'Check your inbox - we sent you a link that activates your account. It expires in 15 minutes.':'If an account exists for that email, we sent you a login link. It expires in 15 minutes.'}catch(error){st.classList.add('error');st.textContent=error.message}finally{btn.disabled=false;btn.textContent='Send link'}});
 // Hide the Google option until it is configured (GOOGLE_CLIENT_ID/SECRET env).
 fetch('/api/auth?action=status').then(r=>r.json()).then(s=>{if(!s.google){$('#google-btn').style.display='none';$('#divider').style.display='none'}}).catch(()=>{});
-</script><script src="/session-widget.js" defer></script>
+</script><script src="/session-widget.js" defer></script><script src="/header.js" defer></script>
 </body></html>
