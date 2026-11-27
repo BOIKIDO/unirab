@@ -23,7 +23,7 @@ export default async function handler(request, response) {
 
   // Carry the intake form on the session so webhooks and the thank-you page
   // can read it without depending on the customer's browser.
-  const metaParams = new URLSearchParams();
+  const metaParams = new URLSearchParams({ 'metadata[unirab_order]': '1' });
   const form = request.body?.form;
   if (form && typeof form === 'object') {
     const fields = {

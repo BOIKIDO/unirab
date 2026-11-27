@@ -245,6 +245,7 @@ export default async function handler(request, response) {
         'line_items[0][price]': priceId,
         'line_items[0][quantity]': '1',
         allow_promotion_codes: 'true',
+        'metadata[unirab_order]': '1',
         return_url: `https://${host}/portal?t=${encodeURIComponent(String(token || ''))}`
       });
       // No free trials: upgrades start and charge immediately.
