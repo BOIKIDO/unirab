@@ -287,7 +287,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           if(res&&res.ok&&res.redirect){
             statusEl.className='vc-status ok';
             statusEl.textContent='Scan started - taking you to your live report\u2026';
-            if(window.fbq){fbq('track','Lead');}
+            if(window.fbq){if(opts.email){fbq('init','1055402677480814',{em:opts.email});}fbq('track','Lead',{content_name:'Free AI Check - live scan'});}
             if(window.gtag){gtag('event','generate_lead',{event_category:'visibility_check'});}
             setTimeout(function(){location.assign(res.redirect);},600);
             return {ok:true};
@@ -431,7 +431,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if(!r.ok)throw new Error(res.error||'Could not send your request.');
         statusEl.className='vc-status ok';
         statusEl.textContent='Request received! Your free visibility report will arrive in your inbox within 24 hours.';
-        if(window.fbq){fbq('track','Lead');}
+        if(window.fbq){fbq('init','1055402677480814',{em:email});fbq('track','Lead',{content_name:'Free AI Check - manual report'});}
         if(window.gtag){gtag('event','generate_lead',{event_category:'visibility_check'});}
         form.reset();extra.hidden=true;selectedOther=false;
         document.getElementById('vc-first-btn').textContent='Check my visibility';
