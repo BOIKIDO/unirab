@@ -27,7 +27,7 @@ export default async function handler(request, response) {
   const form = request.body?.form;
   if (form && typeof form === 'object') {
     const fields = {
-      businessName: 'business_name', website: 'website', primaryServices: 'services',
+      businessName: 'business_name', website: 'website', primaryServices: 'services', termsAcceptedAt: 'terms_accepted_at',
       country: 'country', address: 'address', phone: 'phone', serviceArea: 'service_area', email: 'email'
     };
     for (const [key, metaKey] of Object.entries(fields)) {
