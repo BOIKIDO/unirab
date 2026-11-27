@@ -25,3 +25,12 @@
 .product-header.scrolled{position:fixed;top:-130px;left:0;right:0;background:#fff;transition:top .35s ease;box-shadow:0 12px 32px rgba(7,60,56,.1)}
 .product-header.scrolled.shown{top:0}
 html{scroll-padding-top:130px}
+/* 30-day money-back guarantee card under the checkout button */
+.intake-form .form-status:empty{display:none}.guarantee{display:flex;align-items:center;gap:16px;margin:16px 0 0;padding:16px 18px;border:1px solid #cfe8df;border-radius:14px;background:linear-gradient(135deg,#f4fbf8 0%,#eaf7f2 100%);box-shadow:0 6px 18px rgba(7,60,56,.06)}
+.guarantee-seal{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ff9582 0%,#ff735d 60%,#f2624c 100%);box-shadow:0 0 0 4px #fff,0 0 0 5px rgba(255,115,93,.32),0 6px 12px rgba(255,115,93,.28)}
+.guarantee-text{min-width:0}
+.guarantee-text strong{display:block;font-size:15px;font-weight:850;letter-spacing:-.01em;color:var(--ink);line-height:1.3}
+.guarantee-text p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:#43524f}
+.guarantee-text a{color:var(--deep);font-weight:800;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.guarantee+.trust-row{margin-top:28px}
+@media(max-width:700px){.guarantee{gap:13px;padding:14px;align-items:flex-start}.guarantee-seal{width:46px;height:46px}.guarantee-text strong{font-size:14px}.guarantee-text p{font-size:12px}}
