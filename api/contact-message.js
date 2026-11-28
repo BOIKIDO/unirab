@@ -131,11 +131,124 @@ async function visibilityLead(request, response) {
   return response.status(200).json({ ok: true });
 }
 
+
+// Pre-checkout listener: the plan form fires this the moment a visitor hits
+// "Continue to secure checkout" with their business details. It alerts the
+// Telegram group; the Brevo abandoned-checkout sync runs only when an email
+// was entered. Never blocks checkout.
+async function preCheckoutSignal(request, response) {
+  const ip = (request.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  const business = String(request.body?.business || '').trim().slice(0, 120);
+  if (!business) return response.status(400).json({ error: 'Please enter your business name.' });
+  if (limited(`pc:${ip}`, 5, 3600000)) return response.status(429).json({ error: 'Too many requests. Please try again later.' });
+  if (limited(`pcb:${business.toLowerCase()}|${String(request.body?.email || '').toLowerCase()}`, 1, 86400000)) {
+    response.setHeader('Cache-Control', 'no-store');
+    return response.status(200).json({ ok: true, deduped: true });
+  }
+
+  const email = String(request.body?.email || '').trim().toLowerCase().slice(0, 120);
+  const name = String(request.body?.name || '').trim().slice(0, 80);
+  const services = String(request.body?.services || '').trim().slice(0, 200);
+  const website = String(request.body?.website || '').trim().slice(0, 200);
+  const country = String(request.body?.country || '').trim().slice(0, 60);
+  const address = String(request.body?.address || '').trim().slice(0, 200);
+  const phone = String(request.body?.phone || '').trim().slice(0, 40);
+  const serviceArea = String(request.body?.serviceArea || '').trim().slice(0, 200);
+  const plan = String(request.body?.plan || '').trim().slice(0, 40);
+  const planLabel = String(request.body?.planLabel || plan || 'UNIRAB plan').trim().slice(0, 60);
+
+  // Brevo: abandoned-checkout recovery list, only when an email was entered.
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && process.env.BREVO_API_KEY) {
+    await fetch('https://api.brevo.com/v3/contacts', {
+      method: 'POST',
+      headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({
+        email,
+        attributes: { FIRSTNAME: name || business, BUSINESS: business, PLAN: plan, SOURCE: 'dropoff' },
+        listIds: [4],
+        updateEnabled: true
+      })
+    }).catch(() => null);
+  }
+
+  // Telegram alert to the team group.
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+    const when = new Date().toLocaleString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' UTC';
+    await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: process.env.TELEGRAM_CHAT_ID,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
+        text: [
+          `✍️ <b>New pre-checkout entry - ${esc(planLabel)}</b>`,
+          '━━━━━━━━━━━━━━━━━━━━',
+          `🏢 <b>Business:</b> ${esc(business) || '-'}`,
+          `🛠 <b>Services:</b> ${esc(services) || '-'}`,
+          `🌐 <b>Website:</b> ${esc(website) || '-'}`,
+          `✉️ <b>Email:</b> ${esc(email) || '-'}`,
+          `📍 <b>Country:</b> ${esc(country) || '-'}`,
+          `🗺 <b>Service area:</b> ${esc(serviceArea) || '-'}`,
+          `📞 <b>Phone:</b> ${esc(phone) || '-'}`,
+          `⏱ ${esc(when)}`
+        ].join('\n')
+      })
+    }).catch(() => null);
+  }
+
+  response.setHeader('Cache-Control', 'no-store');
+  return response.status(200).json({ ok: true });
+}
+
+
+// Plan page load: one throttled alert per visitor, bots filtered out. The
+// page is crawled and reloaded constantly, so this must stay quiet.
+async function preCheckoutPageLoad(request, response) {
+  const ua = String(request.headers['user-agent'] || '');
+  if (/bot|crawl|spider|slurp|preview|headless|facebookexternalhit|linkedinbot|twitterbot|scan|monitor|pingdom/i.test(ua)) {
+    response.setHeader('Cache-Control', 'no-store');
+    return response.status(200).json({ ok: true, skipped: 'bot' });
+  }
+  const ip = (request.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  if (limited(`pcl:${ip}`, 1, 43200000)) {
+    response.setHeader('Cache-Control', 'no-store');
+    return response.status(200).json({ ok: true, throttled: true });
+  }
+  const plan = String(request.body?.plan || '').trim().slice(0, 40);
+  const planLabel = String(request.body?.planLabel || plan || 'UNIRAB plan').trim().slice(0, 60);
+  const referrer = String(request.body?.referrer || '').trim().slice(0, 300);
+
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+    const when = new Date().toLocaleString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' UTC';
+    await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: process.env.TELEGRAM_CHAT_ID,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
+        text: [
+          `👀 <b>Pre-checkout page visited - ${esc(planLabel)}</b>`,
+          '━━━━━━━━━━━━━━━━━━━━',
+          `🔗 <b>From:</b> ${esc(referrer) || '-'}`,
+          `⏱ ${esc(when)}`
+        ].join('\n')
+      })
+    }).catch(() => null);
+  }
+
+  response.setHeader('Cache-Control', 'no-store');
+  return response.status(200).json({ ok: true });
+}
+
 export default async function handler(request, response) {
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'POST');
     return response.status(405).json({ error: 'Method not allowed' });
   }
+  if (request.body?.source === 'dropoff') return preCheckoutSignal(request, response);
+  if (request.body?.source === 'pc-load') return preCheckoutPageLoad(request, response);
   if (request.body?.list) return syncContact(request, response);
   if (request.body?.source === 'visibility') return visibilityLead(request, response);
   if (!process.env.BREVO_API_KEY) return response.status(503).json({ error: 'Contact form is not configured yet.' });
